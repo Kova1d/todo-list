@@ -1,8 +1,8 @@
 :root {
   font-family: 'Manrope Variable', 'Segoe UI', sans-serif;
   color-scheme: light;
-  color: #23332d;
-  background: #f3f5f0;
+  color: var(--ink);
+  background: var(--page);
   --page: #f3f5f0;
   --surface: #fff;
   --field: #f8faf6;
@@ -521,7 +521,6 @@ svg { flex-shrink: 0; }
 
 @media (max-width: 390px) {
   .task-form { grid-template-columns: minmax(0, 1fr); }
-  .board-footer { align-items: flex-start; }
 }
 
 @media (prefers-reduced-motion: reduce) {
