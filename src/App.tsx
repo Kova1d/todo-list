@@ -1,5 +1,6 @@
 import { AlertCircle, ArrowUpRight, Code2 } from 'lucide-react'
 import { useCallback, useRef, useState } from 'react'
+import { BulkTaskDialog } from './components/BulkTaskDialog'
 import { ClearCompleted } from './components/ClearCompleted'
 import { Header } from './components/Header'
 import { TaskFilters } from './components/TaskFilters'
@@ -29,10 +30,11 @@ export function App() {
   const dismissNotice = useCallback(() => setNotice(null), [])
   const dismissRemoval = useCallback(() => setRemovalNotice(null), [])
 
-  function addTask(title: string): boolean {
-    if (!taskState.add(title)) return false
+  function addTasks(titles: string[]): boolean {
+    const count = taskState.addMany(titles)
+    if (count === 0) return false
     if (filter === 'completed') setFilter('all')
-    setNotice({ message: 'Задача добавлена' })
+    setNotice({ message: count === 1 ? 'Задача добавлена' : 'Задачи добавлены' })
     return true
   }
 
@@ -71,10 +73,14 @@ export function App() {
               </div>
             )}
             <div className="board-head">
-              <TaskForm inputRef={inputRef} onAdd={addTask} />
-              <TaskFilters filter={filter} onChange={setFilter} />
+              <TaskForm inputRef={inputRef} onAdd={(title) => addTasks([title])} />
+              <div className="board-tools">
+                <TaskFilters filter={filter} onChange={setFilter} />
+                <BulkTaskDialog onAdd={addTasks} />
+              </div>
             </div>
             <TaskList tasks={visibleTasks} filter={filter}
+              onToggleFocus={taskState.toggleFocus}
               onToggle={(id) => {
                 if (filter !== 'all') focusNeighbor(id)
                 taskState.toggle(id)

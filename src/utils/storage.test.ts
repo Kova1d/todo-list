@@ -23,6 +23,17 @@ describe('browser storage', () => {
     expect(loadTasks()).toEqual({ tasks, unavailable: false })
   })
 
+  it('keeps existing tasks and restores at most one valid active focus', () => {
+    const old = createTask('Старая задача')
+    const complete = { ...createTask('Готово'), completed: true }
+    const focused = createTask('Главная')
+    const extra = createTask('Вторая главная')
+    const invalid = createTask('С повреждённой отметкой')
+    const raw = JSON.stringify([old, { ...complete, focused: true }, { ...focused, focused: true },
+      { ...extra, focused: true }, { ...invalid, focused: 'true' }])
+    expect(parseTasks(raw)).toEqual([old, complete, { ...focused, focused: true }, extra, invalid])
+  })
+
   it('handles exceptions when storage cannot be read or written', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('Blocked') })
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('Quota exceeded') })

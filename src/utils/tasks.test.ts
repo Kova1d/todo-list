@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createTask, filterTasks, formatRemaining, getTaskStats, normalizeTitle } from './tasks'
+import { createTask, filterTasks, formatRemaining, getTaskStats, normalizeTitle, parseTaskLines } from './tasks'
 
 describe('task model', () => {
   it('trims titles and rejects whitespace-only input', () => {
@@ -9,6 +9,11 @@ describe('task model', () => {
 
   it('limits names to 250 characters', () => {
     expect(normalizeTitle('а'.repeat(260))).toBe('а'.repeat(250))
+  })
+
+  it('parses pasted Windows and Unix list lines without changing their order', () => {
+    const text = `  — Черновик\r\n\r\n1) Ответить\r• Прочитать\n  \n${'а'.repeat(270)}`
+    expect(parseTaskLines(text)).toEqual(['Черновик', 'Ответить', 'Прочитать', 'а'.repeat(250)])
   })
 
   it('creates independent records for identical titles with canonical timestamps', () => {

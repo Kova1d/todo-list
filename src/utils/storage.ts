@@ -4,13 +4,15 @@ import { MAX_TITLE_LENGTH } from './tasks'
 export const TASKS_KEY = 'todo-list-v1'
 export const THEME_KEY = 'todo-list-theme-v1'
 
+type StoredTask = Omit<Task, 'focused'> & { focused?: unknown }
+
 function isIsoTimestamp(value: unknown): value is string {
   if (typeof value !== 'string') return false
   const time = new Date(value)
   return Number.isFinite(time.getTime()) && time.toISOString() === value
 }
 
-function isTask(value: unknown): value is Task {
+function isTask(value: unknown): value is StoredTask {
   if (typeof value !== 'object' || value === null) return false
   const task = value as Record<string, unknown>
   return typeof task.id === 'string' && task.id.trim().length > 0
@@ -32,11 +34,20 @@ export function parseTasks(raw: string | null): Task[] {
   if (!Array.isArray(value)) return []
 
   const ids = new Set<string>()
-  return value.filter((item: unknown): item is Task => {
-    if (!isTask(item) || ids.has(item.id)) return false
+  const tasks: Task[] = []
+  let hasFocusedTask = false
+  for (const item of value) {
+    if (!isTask(item) || ids.has(item.id)) continue
     ids.add(item.id)
-    return true
-  })
+    const { focused, ...task } = item
+    if (!hasFocusedTask && !task.completed && focused === true) {
+      tasks.push({ ...task, focused: true })
+      hasFocusedTask = true
+    } else {
+      tasks.push(task)
+    }
+  }
+  return tasks
 }
 
 export function loadTasks() {

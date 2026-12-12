@@ -14,7 +14,7 @@ export function ClearCompleted({ count, onConfirm }: ClearCompletedProps) {
         onClick={() => dialog.current?.showModal()}>
         <Trash2 size={16} aria-hidden="true" /> Удалить выполненные
       </button>
-      <dialog ref={dialog} className="clear-dialog" aria-labelledby="clear-title" aria-describedby="clear-description">
+      <dialog ref={dialog} className="task-dialog" aria-labelledby="clear-title" aria-describedby="clear-description">
         <h2 id="clear-title">Удалить выполненные задачи?</h2>
         <p id="clear-description">Будет удалено задач: {count}. Активные задачи останутся в списке.</p>
         <form method="dialog" className="dialog-actions">

@@ -16,17 +16,26 @@ export function useTasks() {
     setState({ tasks: nextTasks, unavailable: !saveTasks(nextTasks) })
   }
 
-  function add(rawTitle: string): boolean {
-    const title = normalizeTitle(rawTitle)
-    if (!title) return false
-    commit([createTask(title), ...tasks])
-    return true
+  function addMany(rawTitles: string[]): number {
+    const titles = rawTitles.map(normalizeTitle).filter(Boolean)
+    if (titles.length > 0) commit([...titles.map(createTask), ...tasks])
+    return titles.length
   }
 
   function toggle(id: string) {
     const updatedAt = new Date().toISOString()
     commit(tasks.map((task) =>
-      task.id === id ? { ...task, completed: !task.completed, updatedAt } : task))
+      task.id === id ? { ...task, completed: !task.completed, focused: undefined, updatedAt } : task))
+  }
+
+  function toggleFocus(id: string) {
+    const task = tasks.find((item) => item.id === id)
+    if (!task || task.completed) return
+    const updatedAt = new Date().toISOString()
+    commit(tasks.map((item) => {
+      const focused = item.id === id && !task.focused ? true : undefined
+      return item.focused === focused ? item : { ...item, focused, updatedAt }
+    }))
   }
 
   function rename(id: string, rawTitle: string): boolean {
@@ -50,8 +59,11 @@ export function useTasks() {
   function restore({ task, nextId }: RemovedTask) {
     if (tasks.some((item) => item.id === task.id)) return
     const index = tasks.findIndex((item) => item.id === nextId)
+    const restored = task.focused && tasks.some((item) => item.focused)
+      ? { ...task, focused: undefined }
+      : task
     const nextTasks = [...tasks]
-    nextTasks.splice(index === -1 ? tasks.length : index, 0, task)
+    nextTasks.splice(index === -1 ? tasks.length : index, 0, restored)
     commit(nextTasks)
   }
 
@@ -59,5 +71,5 @@ export function useTasks() {
     commit(tasks.filter((task) => !task.completed))
   }
 
-  return { tasks, unavailable, add, toggle, rename, remove, restore, clearCompleted }
+  return { tasks, unavailable, addMany, toggle, toggleFocus, rename, remove, restore, clearCompleted }
 }
