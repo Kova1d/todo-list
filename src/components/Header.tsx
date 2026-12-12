@@ -12,15 +12,13 @@ export function Header({ theme, onThemeToggle }: HeaderProps) {
   return (
     <header className="page-header">
       <div className="identity">
-        <span className="app-mark"><Check aria-hidden="true" size={30} strokeWidth={2.2} /></span>
-        <div>
-          <h1>Мои задачи</h1>
-          <p>Организуйте свой день</p>
-        </div>
+        <span className="app-mark"><Check aria-hidden="true" size={21} strokeWidth={2.15} /></span>
+        <h1>Мои задачи</h1>
       </div>
       <button className="icon-button theme-toggle" type="button" onClick={onThemeToggle}
         aria-label={label} title={label}>
         {isDark ? <Sun aria-hidden="true" size={20} /> : <Moon aria-hidden="true" size={20} />}
+        <span>{label}</span>
       </button>
     </header>
   )

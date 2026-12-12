@@ -12,6 +12,7 @@ import type { RemovedTask } from './hooks/useTasks'
 import { useTheme } from './hooks/useTheme'
 import type { TaskFilter } from './types/task'
 import { filterTasks, formatRemaining, getTaskStats } from './utils/tasks'
+import studioArt from './assets/planner-folds.webp'
 
 const sourceUrl = import.meta.env.VITE_REPOSITORY_URL
 
@@ -47,48 +48,60 @@ export function App() {
 
   return (
     <main className="workspace">
-      <Header theme={theme.theme} onThemeToggle={() => setThemeSaveFailed(!theme.toggle())} />
-      <TaskStats {...stats} />
-      {(taskState.unavailable || themeSaveFailed) && (
-        <div className="storage-warning" role="alert">
-          <AlertCircle size={19} aria-hidden="true" />
-          <span>{taskState.unavailable
-            ? 'Не удалось сохранить задачи в браузере. Текущие изменения доступны до закрытия или перезагрузки страницы.'
-            : 'Не удалось сохранить выбранную тему в браузере.'}</span>
+      <div className="app-frame">
+        <Header theme={theme.theme} onThemeToggle={() => setThemeSaveFailed(!theme.toggle())} />
+        <div className="app-stage">
+          <div className="board-heading">
+            <h2 id="board-title">Список задач</h2>
+            <p>Организуйте свой день</p>
+          </div>
+          <div className="workspace-aside">
+            <div className="studio-art" aria-hidden="true">
+              <img src={studioArt} alt="" width="960" height="720" />
+            </div>
+            <TaskStats {...stats} />
+          </div>
+          <section className="task-board" aria-labelledby="board-title">
+            {(taskState.unavailable || themeSaveFailed) && (
+              <div className="storage-warning" role="alert">
+                <AlertCircle size={19} aria-hidden="true" />
+                <span>{taskState.unavailable
+                  ? 'Не удалось сохранить задачи в браузере. Текущие изменения доступны до закрытия или перезагрузки страницы.'
+                  : 'Не удалось сохранить выбранную тему в браузере.'}</span>
+              </div>
+            )}
+            <div className="board-head">
+              <TaskForm inputRef={inputRef} onAdd={addTask} />
+              <TaskFilters filter={filter} onChange={setFilter} />
+            </div>
+            <TaskList tasks={visibleTasks} filter={filter}
+              onToggle={(id) => {
+                if (filter !== 'all') focusNeighbor(id)
+                taskState.toggle(id)
+              }}
+              onRename={(id, title) => {
+                if (taskState.rename(id, title)) setNotice({ message: 'Задача изменена' })
+              }}
+              onRemove={(id) => {
+                focusNeighbor(id)
+                const removal = taskState.remove(id)
+                if (removal) {
+                  dismissNotice()
+                  setRemovalNotice({ message: 'Задача удалена', removal })
+                }
+              }} />
+            <div className="board-footer">
+              <span>{formatRemaining(stats.active)}</span>
+              <ClearCompleted count={stats.completed} onConfirm={() => {
+                inputRef.current?.focus()
+                taskState.clearCompleted()
+                dismissRemoval()
+                setNotice({ message: 'Выполненные задачи удалены' })
+              }} />
+            </div>
+          </section>
         </div>
-      )}
-      <section className="task-board" aria-labelledby="board-title">
-        <div className="board-head">
-          <h2 id="board-title">Список задач</h2>
-          <TaskForm inputRef={inputRef} onAdd={addTask} />
-          <TaskFilters filter={filter} onChange={setFilter} />
-        </div>
-        <TaskList tasks={visibleTasks} filter={filter}
-          onToggle={(id) => {
-            if (filter !== 'all') focusNeighbor(id)
-            taskState.toggle(id)
-          }}
-          onRename={(id, title) => {
-            if (taskState.rename(id, title)) setNotice({ message: 'Задача изменена' })
-          }}
-          onRemove={(id) => {
-            focusNeighbor(id)
-            const removal = taskState.remove(id)
-            if (removal) {
-              dismissNotice()
-              setRemovalNotice({ message: 'Задача удалена', removal })
-            }
-          }} />
-        <div className="board-footer">
-          <span>{formatRemaining(stats.active)}</span>
-          <ClearCompleted count={stats.completed} onConfirm={() => {
-            inputRef.current?.focus()
-            taskState.clearCompleted()
-            dismissRemoval()
-            setNotice({ message: 'Выполненные задачи удалены' })
-          }} />
-        </div>
-      </section>
+      </div>
       <div className="page-footer">
         {sourceUrl && <a className="source-link" href={sourceUrl}>
           <Code2 size={17} aria-hidden="true" /> Исходный код на GitHub <ArrowUpRight size={14} aria-hidden="true" />
