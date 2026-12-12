@@ -288,10 +288,6 @@ svg { flex-shrink: 0; }
   line-height: 1.2;
 }
 
-.button, .icon-button, .filters button {
-  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
-}
-
 .button--primary { padding-inline: clamp(8px, 2vw, 17px); background: var(--accent); color: var(--accent-on); }
 .button--primary:hover:not(:disabled) { background: var(--accent-hover); }
 .button--primary:disabled { background: var(--accent-soft); color: var(--accent-ink); }
@@ -500,8 +496,8 @@ svg { flex-shrink: 0; }
 }
 
 @keyframes notice-in {
-  from { opacity: 0; transform: translateY(3px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { transform: translateY(3px); }
+  to { transform: translateY(0); }
 }
 
 @media (min-width: 700px) {

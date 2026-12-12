@@ -152,14 +152,13 @@ test('passes automated accessibility checks on desktop light and mobile dark', a
   await page.goto('./')
   await addTask(page, 'Доступная задача')
   await page.getByRole('checkbox').check()
-  for (const theme of ['светлую', 'тёмную']) {
-    const violations = (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations
-    expect(violations).toEqual([])
-    if (theme === 'светлую') {
-      await page.setViewportSize({ width: 375, height: 812 })
-      await page.getByRole('button', { name: 'Включить тёмную тему' }).click()
-    }
-  }
+  const checkAccessibility = () => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+  expect((await checkAccessibility()).violations, 'desktop light theme').toEqual([])
+
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.getByRole('button', { name: 'Включить тёмную тему' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  expect((await checkAccessibility()).violations, 'mobile dark theme').toEqual([])
 })
 
 for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
